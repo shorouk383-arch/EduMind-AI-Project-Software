@@ -1,0 +1,14 @@
+import { ArrowLeft, Award, BookOpen, Clock3, Star } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { request } from "../services/api";
+
+export default function TeacherProfilePage() {
+  const { teacherId } = useParams(); const [teacher, setTeacher] = useState(null); const [error, setError] = useState("");
+  useEffect(() => { request("get", `/teachers/${teacherId}`).then(({ teacher: item }) => setTeacher(item)).catch((err) => setError(err.message)); }, [teacherId]);
+  if (error) return <section className="page-wrap"><div className="notice error">{error}</div><Link to="/teachers" className="secondary-action">Back to teachers</Link></section>;
+  if (!teacher) return <section className="page-wrap"><div className="loading-state">Loading teacher profile…</div></section>;
+  return <section className="page-wrap teacher-profile-page"><Link to="/teachers" className="back-link"><ArrowLeft size={16} />All teachers</Link><header className="teacher-profile-hero"><div className="teacher-avatar avatar-0 large-avatar">{teacher.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</div><div><p className="eyebrow">VERIFIED EDUCATOR</p><h1>{teacher.name}</h1><p>{teacher.biography || "Dedicated to making difficult concepts feel approachable."}</p><div className="teacher-meta"><span><Star size={16} fill="currentColor" />{teacher.rating} rating</span><span><Award size={16} />{teacher.qualifications || "Academic educator"}</span></div></div></header><section className="content-grid two-col"><article className="panel"><p className="eyebrow">EXPERTISE</p><h2>Topics and subjects</h2><div className="teacher-tags large-tags">{[...teacher.subjects, ...teacher.topics].map((item) => <span key={item}>{item}</span>)}</div>{teacher.experience_years != null && <p className="teacher-detail"><BookOpen />{teacher.experience_years} years of teaching experience</p>}</article><article className="panel"><p className="eyebrow">TEACHING APPROACH</p><h2>Clear, targeted explanations</h2><p>Choose an explanation at your current level, then record it in your learning history when you finish.</p></article></section><section className="teacher-content-list"><div className="panel-head"><div><p className="eyebrow">PUBLISHED CONTENT</p><h2>Learn with {teacher.name.split(" ")[0]}</h2></div></div>{(teacher.explanations || []).map((item) => <article className="panel explanation-card" key={item.id}><div><span className="subject-label">{item.subject}</span><h3>{item.title}</h3><p>{item.description}</p></div><div className="explanation-meta"><span><Clock3 size={15} />{item.duration_minutes || "—"} min</span><span>{item.difficulty_level}</span></div></article>)}{!teacher.explanations?.length && <div className="panel empty-state"><BookOpen /><h2>No published content yet</h2><p>This educator has not published learning material yet.</p></div>}</section></section>;
+}
+
+
